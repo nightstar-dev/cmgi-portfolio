@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture Demos | Nightstar Dev</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111c;--panel:#132131;--accent:#66e5c4;--muted:#b0c1d0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f6f9;font:16px/1.6 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:32px 20px 60px}a{color:var(--accent)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:12px}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:14px 0}h2{font-size:1.3rem;margin:0 0 8px}p{color:var(--muted);margin:8px 0 20px}.tag{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:.08em}section{border:1px solid #2b4353;border-radius:10px;background:var(--panel);padding:24px;margin-top:22px}.controls{display:flex;flex-wrap:wrap;gap:10px}label{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px;font-size:.9rem;color:var(--muted)}select,button{font:inherit;border-radius:6px;padding:8px;background:#1e3344;color:#fff;border:1px solid #50717c}button{cursor:pointer;background:var(--accent);color:#08251d;font-weight:700;border:0}button:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.metric{padding:12px;border:1px solid #385464;border-radius:6px;display:grid}.metric strong{font-size:1.8rem;color:var(--accent)}.metric small{color:var(--muted)}.result{margin:16px 0 0;padding:14px;border:1px solid #407b73;border-radius:6px;font-weight:700}.small{font-size:.875rem}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.notice{color:#f4cb82}.key{overflow-wrap:anywhere}@media(max-width:500px){section{padding:16px}.metrics{grid-template-columns:1fr 1fr}.row button{width:100%}}
+</style>
+<main><header><span class="tag">✦ NIGHTSTAR DEV</span><span class="tag">SYNTHETIC DATA ONLY</span></header><h1>Architecture demos — synthetic examples</h1><p>Interactive portfolio demonstrations of attendance review, group-aware identity and record numbering. All labels and thresholds are fictional. The demos make no network calls or operational changes.</p>
+<section><h2>Attendance monitoring sandbox</h2><p>Select the outcome of six illustrative service dates for an eligible member in one group. Only recorded absences count. Approved absences, missing reports and ineligible dates interrupt confirmed consecutive evidence.</p><div id="events" class="controls"></div><div class="metrics"><div class="metric"><strong id="streak">0</strong><small>Current streak</small></div><div class="metric"><strong id="absent">0</strong><small>Recorded absences</small></div><div class="metric"><strong id="missing">0</strong><small>Missing reports</small></div></div><div class="result" id="level" aria-live="polite"></div><p class="small notice" id="warning" aria-live="polite"></p></section>
+<section><h2>Group-aware service identity</h2><p>Two groups can host the same service type on the same date without generating the same key.</p><div class="row"><label>Host group<select id="group"><option>Group A</option><option>Group B</option></select></label><span>Example date · Example event</span></div><p class="result key" id="key" aria-live="polite"></p></section>
+<section><h2>Independent record numbering</h2><p>Issue an illustrative reference from a separate counter for each record type. Numbers reset when you refresh this demo.</p><div class="row"><label>Record type<select id="prefix"><option value="GRP">Group</option><option value="MIN">Ministry</option><option value="MEM">Membership</option></select></label><button id="issue">Issue reference</button></div><div id="reference" class="result" aria-live="polite">No reference issued.</div><p class="small" id="counts"></p></section><p class="small">Demo limitations: arbitrary illustrative rules, no production data, no external actions. Production counters require concurrency protection.</p></main>
+<script>
+const states = ['present', 'absent', 'approved', 'missing', 'ineligible'];
+function evaluateAttendance(events) {
+  let streak = 0, max = 0, missing = 0, present = 0, absent = 0, approved = 0, ineligible = 0;
+  for (const state of events) {
+    if (!states.includes(state)) throw new Error('Unknown attendance state');
+    if (state === 'absent') { absent++; streak++; max = Math.max(max, streak); }
+    else {
+      streak = 0;
+      if (state === 'missing') missing++;
+      if (state === 'present') present++;
+      if (state === 'approved') approved++;
+      if (state === 'ineligible') ineligible++;
+    }
+  }
+  return { streak, max, missing, present, absent, approved, ineligible,
+    level: streak >= 5 ? 'High example flag' : streak >= 3 ? 'Example review flag' : 'No review flag' };
+}
+function serviceKey(date, type, group) {
+  if (![date,type,group].every(x => typeof x === 'string' && x.trim())) throw new Error('All key fields required');
+  return JSON.stringify([date.trim(), type.trim(), group.trim()]);
+}
+function nextReference(counters, prefix) {
+  if (!Object.hasOwn(counters,prefix)) throw new Error('Unknown record type');
+  const current = counters[prefix];
+  if (!Number.isSafeInteger(current) || current < 0 || current >= Number.MAX_SAFE_INTEGER) throw new Error('Invalid counter');
+  const next = current + 1;
+  return { counter: {...counters,[prefix]:next}, reference: prefix+'-'+String(next).padStart(4,'0') };
+}
+const labels={present:'Present',absent:'Recorded absent',approved:'Approved absence',missing:'Missing report',ineligible:'Not eligible'};
+const initial=['present','absent','absent','approved','absent','absent'];
+const events=document.getElementById('events');
+initial.forEach((value,i)=>{const label=document.createElement('label');label.textContent='Service '+(i+1);const select=document.createElement('select');for(const state of states){const opt=document.createElement('option');opt.value=state;opt.textContent=labels[state];select.append(opt)}select.value=value;select.addEventListener('change',update);label.append(select);events.append(label)});
+function update(){const report=evaluateAttendance([...events.querySelectorAll('select')].map(e=>e.value));for(const key of ['streak','absent','missing','level'])document.getElementById(key).textContent=report[key];document.getElementById('warning').textContent=report.missing?'Missing reports require data-quality review. No actions are triggered.':'Synthetic example — no external actions.'}
+function setKey(){document.getElementById('key').textContent=serviceKey('2030-01-01','Example event',document.getElementById('group').value)}
+document.getElementById('group').addEventListener('change',setKey);
+let counters={GRP:0,MIN:0,MEM:0};
+function showCounts(){document.getElementById('counts').textContent=Object.entries(counters).map(([k,v])=>k+': '+v).join(' · ')}
+document.getElementById('issue').addEventListener('click',()=>{const r=nextReference(counters,document.getElementById('prefix').value);counters=r.counter;document.getElementById('reference').textContent=r.reference;showCounts()});
+update();setKey();showCounts();
+</script></html>
