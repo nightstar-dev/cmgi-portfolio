@@ -11,11 +11,12 @@ flowchart LR
     SP --> BI["Power BI data acquisition and refresh"]
     PA --> SP
     BI --> MODEL["Analytical model"]
-    MODEL --> MAP["Geographic report"]
     MODEL --> ATT["Attendance report"]
+    MODEL -. planned reporting extension .-> MAP["Geographic reporting"]
+    SP -. explored alternative .-> WEB["Web-generated geographic prototype"]
 ```
 
-SharePoint provides structured operational data, Power Automate supports automated workflows, and Power BI consumes list data through its refresh process. Geographic and attendance reporting are analytical views, not independent places to maintain source records. This design minimises manual export steps and supports automatic updates; the project owner reports quick refreshes and no refresh issues in normal use. This is reported experience, not a measured SLA.
+SharePoint provides structured operational data, Power Automate supports automated workflows, and Power BI consumes list data through its refresh process. The attendance report is implemented in Power BI Desktop; a web-generated geographic dashboard was explored as an alternative. Reporting views are not independent places to maintain source records. This design minimises manual export steps and supports automatic updates; the project owner reports quick refreshes and no refresh issues in normal use. This is reported experience, not a measured SLA.
 
 ## Illustrative demos
 Open [demo/index.html](demo/index.html) locally for three standalone, synthetic demonstrations of attendance-state processing, composite event identifiers, and independent reference sequences. The examples are generic teaching prototypes, not production logic or operational configuration. No real data, credentials, tenant details, live workflows or internal deployment information is included.
@@ -29,4 +30,6 @@ node --test tests/*.test.mjs
 - [Analytics architecture and report guide](docs/ANALYTICS.md)
 - [Demo scope and limitations](docs/DEMO_SCOPE.md)
 
-Actual report screenshots are pending preparation and privacy review; no simulated report screenshot is represented as real.
+## Analytics platform decision
+
+Two routes were explored: a web-generated dashboard and Power BI Desktop. Power BI was selected as the ongoing reporting platform because, despite the additional authoring effort, it offers greater control over analytical modeling and reporting, and fits the existing architecture and workflow more naturally. The web geographic dashboard is evidence of an evaluated prototype, not a Power BI map. See [the decision and redacted screenshots](docs/ANALYTICS.md).

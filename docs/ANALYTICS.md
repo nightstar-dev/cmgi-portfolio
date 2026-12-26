@@ -1,21 +1,44 @@
-# SharePoint to Power BI — architecture
+# Analytics architecture — evaluation and selected platform
+
+## Data and automation architecture
 
 ```mermaid
 flowchart LR
-    A["SharePoint lists"] --> B["Power BI refresh"]
-    B --> C["Semantic model"]
-    C --> D["Geographic report"]
-    C --> E["Attendance report"]
-    F["Power Automate"] --> A
+    SP["SharePoint lists"] --> BI["Power BI data acquisition and refresh"]
+    PA["Power Automate workflows"] --> SP
+    BI --> MODEL["Analytical model"]
+    MODEL --> ATT["Attendance report — Power BI Desktop"]
+    MODEL -. planned extension .-> GEO["Geographic reporting"]
+    WEB["Web-generated dashboard prototype"] -. evaluated alternative .-> DEC["Power BI selected"]
 ```
 
-SharePoint lists feed Power BI reporting directly. Power Automate forms the operational automation layer, while the Power BI refresh layer acquires list data for the analytical model. This architecture makes manual extracts unnecessary for this reporting path and supports automatic updates. The project owner reports fast refreshes and no refresh problems in ordinary use; timings, refresh frequency and historical failure rates are not independently benchmarked.
+SharePoint lists feed Power BI reporting directly. Power Automate forms the operational automation layer, while Power BI data acquisition and refresh update the analytical model. This architecture minimises manual extracts. The project owner reports automatic updates, fast refreshes and no refresh problems in ordinary use. Refresh frequency, durations and historical success rates are not independently benchmarked, and a report reflects its last successful model refresh.
 
-## Geographic report
-A spatial view of geographic reporting data. Actual screenshot pending; no invented map locations or values are presented.
+## Architecture decision: Power BI Desktop
 
-## Attendance report
-A view of attendance reporting data and trends. Actual screenshot pending; no fabricated participation counts are included.
+Two approaches were evaluated rather than committing to the first implementation.
 
-## Freshness and privacy
-Report views reflect the last successful refresh, not necessarily every source change instantaneously. Prefer verified refresh timestamps, refresh duration and failure monitoring for further evaluation. Any screenshot requires removal of personal, identifying, confidential or operationally sensitive information. Production configuration and internal data are deliberately excluded from this public edition.
+| Consideration | Web-generated dashboard | Power BI Desktop |
+|---|---|---|
+| Initial authoring effort | Faster exploratory visual development | More time spent preparing the model and report |
+| Control | Custom presentation and flexible rendering | Greater control over data preparation, relationships, measures, filtering and visuals within the analytical tool |
+| Integration | A separate presentation route requiring its own maintenance | More natural fit with the SharePoint-based reporting architecture and operational workflows |
+| Decision | Exploratory prototype retained as learning evidence | Selected for subsequent analytics development |
+
+The decision reflects the project owner's evaluation, not a general claim that either technology is inherently superior. Power BI Desktop authors reports; any automated refresh and distribution configuration is a separate operational concern.
+
+## Evidence: Power BI attendance report
+
+![Redacted original Power BI attendance report photograph](../assets/power-bi-attendance-redacted.jpg)
+
+The report layout includes year/month filters, headline metrics, attendance by service type, attendance trend, month-over-month attendance analysis and visitor trends. It illustrates the selected analytical presentation path. All actual values, charts, dates and table rows have been intentionally masked for the public portfolio. The screenshot demonstrates report structure, not refresh performance.
+
+## Evidence: earlier web geographic dashboard
+
+![Redacted original web-generated geographic dashboard photograph](../assets/web-geographic-redacted.jpg)
+
+The explored alternative included regional and district-level geographic views. The web-generated visual is distinct from the Power BI Desktop report. Browser chrome, private links, all geographic markers, counts and location data have been removed or covered. The public image shows the original report layout only (redactions are labeled); no simulated map data is substituted.
+
+## Governance and next steps
+
+The selected route keeps operational data and analytical presentation distinct. Continue building Power BI visualisations, validate report definitions and refresh freshness, and add geographic reporting within the chosen platform where appropriate. No raw membership records, live operational settings or unredacted screenshots are included.
