@@ -42,3 +42,6 @@ The explored alternative included regional and district-level geographic views. 
 ## Governance and next steps
 
 The selected route keeps operational data and analytical presentation distinct. Continue building Power BI visualisations, validate report definitions and refresh freshness, and add geographic reporting within the chosen platform where appropriate. No raw membership records, live operational settings or unredacted screenshots are included.
+## Public-safe report example
+
+[Explore the synthetic HTML analytics dashboard](../demo/analytics.html). The invented attendance and fictional regional breakdown demonstrate report layout without exposing real records. This is not a Power BI screenshot or a live connected report. In operations, document refresh ownership, source permissions and the last successful refresh time; measure elapsed refresh duration and failures separately from Power Automate execution.

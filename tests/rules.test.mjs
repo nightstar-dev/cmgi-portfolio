@@ -18,3 +18,12 @@ test('same date and type in separate groups produce different keys',()=>assert.n
 test('independent counters preserve other record types',()=>{
  const r=nextReference({GRP:4,MEM:12},'GRP');assert.equal(r.reference,'GRP-0005');assert.equal(r.counter.MEM,12);
 });
+test('invalid attendance state is rejected',()=>assert.throws(()=>evaluateAttendance(['unknown']),/Unknown/));
+test('service identity requires all fields and normalizes whitespace',()=>{
+ assert.throws(()=>serviceKey('2030-01-01','','Group A'));
+ assert.equal(serviceKey('2030-01-01',' Event ','Group A'),serviceKey('2030-01-01','Event','Group A'));
+});
+test('unknown or exhausted reference counter is rejected',()=>{
+ assert.throws(()=>nextReference({GRP:0},'MEM'));
+ assert.throws(()=>nextReference({GRP:Number.MAX_SAFE_INTEGER},'GRP'));
+});

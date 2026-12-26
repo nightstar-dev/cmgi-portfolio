@@ -32,4 +32,10 @@ node --test tests/*.test.mjs
 
 ## Analytics platform decision
 
+[View the synthetic analytics report example](demo/analytics.html) — a standalone public-safe layout illustration, not a Power BI export.
+
 Two routes were explored: a web-generated dashboard and Power BI Desktop. Power BI was selected as the ongoing reporting platform because, despite the additional authoring effort, it offers greater control over analytical modeling and reporting, and fits the existing architecture and workflow more naturally. The web geographic dashboard is evidence of an evaluated prototype, not a Power BI map. See [the decision and redacted screenshots](docs/ANALYTICS.md).
+
+## Verification
+
+GitHub Actions runs the synthetic rule tests and local documentation link checks. These tests do not validate the live Microsoft 365 deployment.
